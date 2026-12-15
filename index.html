@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f8cff">
+<title>แคลอรี่อาหาร – ถ่ายรูปรู้แคล</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue-50:#eef6ff; --blue-100:#dcecff; --blue-200:#bcdaff; --blue-300:#8fc0ff;
+  --blue-400:#5aa3ff; --blue-500:#2f8cff; --blue-600:#1a6fe0; --blue-700:#1556b3; --blue-900:#0c2a52;
+  --ink:#10274a; --muted:#6b84a8; --card:#ffffff; --line:#e3eefc;
+  --warn:#ff7a59; --ok:#18b894;
+  --shadow:0 8px 24px rgba(31,100,200,.12);
+  --radius:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:'Prompt','Segoe UI','Noto Sans Thai',Tahoma,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#d9ecff 0,#eef6ff 260px,#f6faff 100%) fixed;
+  min-height:100vh;
+}
+.app{max-width:560px;margin:0 auto;padding:0 16px 110px}
+
+/* ---------- header ---------- */
+.top{
+  margin:0 -16px;padding:calc(env(safe-area-inset-top) + 22px) 22px 80px;
+  background:linear-gradient(135deg,#2f8cff 0%,#5aa3ff 55%,#7fd0ff 100%);
+  color:#fff;border-radius:0 0 36px 36px;position:relative;overflow:hidden;
+}
+.top::before,.top::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+.top::before{width:220px;height:220px;right:-70px;top:-80px}
+.top::after{width:140px;height:140px;left:-50px;bottom:-60px}
+.top h1{margin:0;font-size:22px;font-weight:600;position:relative}
+.top p{margin:4px 0 0;opacity:.9;font-size:14px;position:relative}
+.logo{display:inline-flex;gap:8px;align-items:center}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.hero{margin-top:-62px;position:relative;z-index:2;display:flex;gap:16px;align-items:center}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bg{stroke:var(--blue-100)}
+.ring .fg{stroke:url(#grad);transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .3s}
+.ring.over .fg{stroke:var(--warn)}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .mid b{font-size:28px;line-height:1;font-weight:700;color:var(--blue-700)}
+.ring .mid span{font-size:12px;color:var(--muted);margin-top:4px}
+.hero-info{flex:1;min-width:0}
+.hero-info h2{margin:0 0 2px;font-size:15px;color:var(--muted);font-weight:500}
+.hero-info .remain{font-size:20px;font-weight:600;color:var(--ink)}
+.hero-info .remain.over{color:var(--warn)}
+.macros{display:flex;gap:8px;margin-top:12px}
+.macro{flex:1;background:var(--blue-50);border-radius:12px;padding:8px 6px;text-align:center}
+.macro b{display:block;font-size:15px;color:var(--blue-700)}
+.macro span{font-size:11px;color:var(--muted)}
+
+/* ---------- capture buttons ---------- */
+.capture{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:16px}
+.btn{
+  border:0;border-radius:16px;font:inherit;font-weight:600;cursor:pointer;
+  padding:14px 16px;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .12s,box-shadow .2s,opacity .2s;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#2f8cff,#4aa8ff);color:#fff;box-shadow:0 8px 20px rgba(47,140,255,.4);font-size:16px}
+.btn.soft{background:#fff;color:var(--blue-600);box-shadow:var(--shadow)}
+.btn.ghost{background:var(--blue-50);color:var(--blue-700)}
+.btn.danger{background:#fff0ec;color:#d9482a}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn svg{width:22px;height:22px}
+.link{background:none;border:0;color:var(--blue-600);font:inherit;font-size:13px;cursor:pointer;padding:6px 2px}
+
+/* ---------- entries ---------- */
+.sec-title{display:flex;justify-content:space-between;align-items:center;margin:26px 4px 10px}
+.sec-title h3{margin:0;font-size:17px;font-weight:600}
+.sec-title small{color:var(--muted)}
+.entry{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:10px;margin-bottom:10px;box-shadow:0 4px 14px rgba(31,100,200,.08);animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.thumb{width:64px;height:64px;border-radius:14px;flex:none;object-fit:cover;background:var(--blue-100);display:flex;align-items:center;justify-content:center;font-size:28px}
+.entry .meta{flex:1;min-width:0}
+.entry .meta b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry .meta small{color:var(--muted);font-size:12px}
+.tag{display:inline-block;background:var(--blue-100);color:var(--blue-700);border-radius:999px;padding:1px 9px;font-size:11px;margin-right:6px}
+.entry{cursor:pointer;transition:box-shadow .2s,transform .12s}
+.entry:hover{box-shadow:0 6px 18px rgba(31,100,200,.18)}
+.entry:active{transform:scale(.985)}
+.edit-btn{background:none;border:0;color:var(--blue-300);font-size:16px;cursor:pointer;padding:4px 6px;border-radius:8px}
+.edit-btn:hover{color:var(--blue-600);background:var(--blue-50)}
+.entry .kcal{text-align:right;flex:none}
+.entry .kcal b{font-size:18px;color:var(--blue-600);display:block;line-height:1.1}
+.entry .kcal span{font-size:11px;color:var(--muted)}
+.del{background:none;border:0;color:#b6c6de;font-size:20px;cursor:pointer;padding:4px 6px;border-radius:8px}
+.del:hover{color:var(--warn);background:#fff0ec}
+.empty{text-align:center;color:var(--muted);padding:34px 10px;background:#fff;border-radius:18px;border:2px dashed var(--blue-200)}
+.empty .big{font-size:42px;display:block;margin-bottom:6px}
+
+/* ---------- history ---------- */
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:-62px;position:relative;z-index:2}
+.daynav button{border:0;background:var(--blue-50);color:var(--blue-700);width:38px;height:38px;border-radius:12px;font-size:18px;cursor:pointer}
+.daynav button:disabled{opacity:.4}
+.daynav .lbl{flex:1;text-align:center;font-weight:600}
+.daynav .lbl small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.week{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:6px;position:relative}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer;gap:6px}
+.bar .col{width:100%;max-width:34px;border-radius:10px 10px 6px 6px;background:var(--blue-200);transition:height .6s cubic-bezier(.2,.8,.2,1),background .2s;min-height:4px}
+.bar.sel .col{background:linear-gradient(180deg,#2f8cff,#5aa3ff)}
+.bar.over .col{background:linear-gradient(180deg,#ff7a59,#ffa58f)}
+.bar span{font-size:11px;color:var(--muted)}
+.bar.sel span{color:var(--blue-700);font-weight:600}
+.bar em{font-style:normal;font-size:10px;color:var(--muted);height:12px}
+.goalline{position:absolute;left:0;right:0;border-top:2px dashed var(--blue-300);pointer-events:none}
+.goalline i{position:absolute;right:0;top:-18px;font-size:10px;font-style:normal;color:var(--blue-500);background:#fff;padding:0 4px;border-radius:6px}
+
+/* ---------- settings ---------- */
+label.f{display:block;margin-bottom:14px}
+label.f>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=password],input[type=number],input[type=date],select{
+  width:100%;font:inherit;color:var(--ink);padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;outline:none;transition:border .2s;
+}
+input:focus,select:focus{border-color:var(--blue-400)}
+.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:-6px 0 14px}
+.hint a{color:var(--blue-600)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+
+/* ---------- tab bar ---------- */
+.tabs{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);
+  width:min(calc(100% - 28px),420px);background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border-radius:24px;box-shadow:0 10px 30px rgba(20,80,180,.22);display:flex;padding:6px;z-index:20;
+}
+.tab{flex:1;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);padding:8px 4px;border-radius:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:.2s}
+.tab svg{width:22px;height:22px}
+.tab.on{background:var(--blue-500);color:#fff;box-shadow:0 6px 14px rgba(47,140,255,.4)}
+
+/* ---------- sheet ---------- */
+.overlay{position:fixed;inset:0;background:rgba(12,42,82,.5);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.overlay.show{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:14px 20px calc(env(safe-area-inset-bottom) + 22px);animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--blue-200);margin:0 auto 14px}
+.preview{width:100%;height:210px;object-fit:cover;border-radius:20px;background:var(--blue-100);display:block}
+.loading{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0 10px;color:var(--blue-700);font-weight:500}
+.spin{width:46px;height:46px;border-radius:50%;border:5px solid var(--blue-100);border-top-color:var(--blue-500);animation:rot .9s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.chip{background:var(--blue-50);color:var(--blue-700);border-radius:999px;padding:5px 11px;font-size:12px}
+.chip b{font-weight:600}
+.conf{font-size:12px;color:var(--muted);margin:-4px 0 12px}
+.conf i{display:inline-block;height:6px;border-radius:9px;background:var(--blue-500);vertical-align:middle;margin-left:6px}
+.note{background:#fff8e6;color:#8a6200;border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.err{background:#fff0ec;color:#b8391d;border-radius:14px;padding:12px 14px;font-size:14px;margin:14px 0;line-height:1.6}
+.meal-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.meal-pick button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 2px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+.meal-pick button .e{display:block;font-size:20px}
+.meal-pick button.on{border-color:var(--blue-500);background:var(--blue-50);color:var(--blue-700);font-weight:600}
+.kcal-input{display:flex;align-items:center;gap:10px}
+.kcal-input input{font-size:26px;font-weight:700;color:var(--blue-600);text-align:center}
+.kcal-input span{color:var(--muted)}
+.comp{background:var(--blue-50);border-radius:18px;padding:12px;margin-bottom:14px}
+.comp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--muted)}
+.comp-h b{color:var(--blue-700);font-weight:600}
+.irow{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.irow input{padding:9px 10px;font-size:14px;border-radius:12px;min-width:0}
+.irow .in{flex:1.7}.irow .ik{flex:1;text-align:right}
+.irow .irm{flex:none;width:32px;height:36px;border:0;border-radius:10px;background:#fff;color:#b6c6de;font-size:18px;cursor:pointer}
+.irow .irm:hover{color:var(--warn);background:#fff0ec}
+.comp .add{width:100%;border:2px dashed var(--blue-300);background:transparent;border-radius:12px;color:var(--blue-600);font:inherit;font-size:13px;padding:8px;cursor:pointer}
+.comp .none{font-size:12px;color:var(--muted);text-align:center;margin:0 0 8px}
+.photo{display:flex;align-items:center;gap:12px;background:var(--blue-50);border-radius:18px;padding:10px;margin-bottom:14px}
+.pimg,.pempty{width:88px;height:88px;border-radius:14px;flex:none}
+.pimg{object-fit:cover;box-shadow:0 4px 12px rgba(31,100,200,.18)}
+.pempty{border:2px dashed var(--blue-300);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;color:var(--blue-400);gap:2px}
+.pempty small{font-size:10px;color:var(--muted)}
+.pact{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pact .btn{padding:8px 10px;font-size:13px;border-radius:12px;background:#fff;color:var(--blue-700);box-shadow:0 2px 8px rgba(31,100,200,.1)}
+.pact .btn svg{width:18px;height:18px}
+.pact .link{text-align:left;color:#d9482a}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{flex:none;width:42px;height:46px;border:0;border-radius:14px;background:var(--blue-100);color:var(--blue-700);font-size:22px;font-weight:600;cursor:pointer}
+.qty button:active{transform:scale(.94)}
+.qty input{text-align:center;font-weight:600;font-size:18px;padding:12px 4px;min-width:0}
+.total{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#e6f2ff,#d3e8ff);border-radius:16px;padding:12px 16px;margin-bottom:14px}
+.total b{font-size:22px;color:var(--blue-700)}
+.total small{color:var(--muted);font-size:12px;text-align:right}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:var(--blue-900);color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:90%}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.page{display:none}.page.on{display:block;animation:fade .25s}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f8cff"/><stop offset="1" stop-color="#7fd0ff"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ================= TODAY ================= -->
+  <section id="page-today" class="page on">
+    <header class="top">
+      <h1 class="logo">🥗 แคลอรี่อาหาร</h1>
+      <p id="todayLabel">วันนี้</p>
+    </header>
+
+    <div class="card hero">
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="12"/>
+          <circle class="fg" id="ringFg" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+        </svg>
+        <div class="mid"><b id="totalKcal">0</b><span>กิโลแคลอรี่</span></div>
+      </div>
+      <div class="hero-info">
+        <h2>เป้าหมาย <span id="goalLabel">2,000</span> kcal</h2>
+        <div class="remain" id="remainLabel">เหลืออีก 2,000 kcal</div>
+        <div class="macros">
+          <div class="macro"><b id="mP">0</b><span>โปรตีน g</span></div>
+          <div class="macro"><b id="mC">0</b><span>คาร์บ g</span></div>
+          <div class="macro"><b id="mF">0</b><span>ไขมัน g</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="capture">
+      <label class="btn primary" for="camInput">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        ถ่ายรูปอาหาร
+      </label>
+      <label class="btn soft" for="fileInput">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        อัลบั้ม
+      </label>
+      <input id="camInput" type="file" accept="image/*" capture="environment" hidden>
+      <input id="fileInput" type="file" accept="image/*" hidden>
+    </div>
+
+    <div class="sec-title">
+      <h3>วันนี้กินอะไรบ้าง</h3>
+      <button class="link" id="manualBtn">+ เพิ่มเอง</button>
+    </div>
+    <div id="todayList"></div>
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+  <section id="page-history" class="page">
+    <header class="top">
+      <h1 class="logo">📅 ประวัติการกิน</h1>
+      <p>ย้อนดูแคลอรี่ที่ได้รับในแต่ละวัน</p>
+    </header>
+
+    <div class="card daynav">
+      <button id="prevDay" aria-label="วันก่อนหน้า">‹</button>
+      <div class="lbl"><span id="histDate">-</span><small id="histSum">-</small></div>
+      <button id="nextDay" aria-label="วันถัดไป">›</button>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="sec-title" style="margin:0 0 20px"><h3>7 วันล่าสุด</h3><small id="avgLabel"></small></div>
+      <div class="week" id="week"></div>
+    </div>
+
+    <div class="sec-title"><h3>รายการอาหาร</h3><small id="histCount"></small></div>
+    <div id="histList"></div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="page-settings" class="page">
+    <header class="top">
+      <h1 class="logo">⚙️ ตั้งค่า</h1>
+      <p>API Key และเป้าหมายแคลอรี่</p>
+    </header>
+
+    <div class="card" style="margin-top:-62px;position:relative;z-index:2">
+      <label class="f"><span>OpenAI API Key</span>
+        <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+      </label>
+      <p class="hint">
+        สร้าง Key ได้ที่ <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a><br>
+        Key จะถูกเก็บไว้ใน localStorage ของเบราว์เซอร์เครื่องนี้เท่านั้น และถูกส่งตรงไปยัง OpenAI เท่านั้น
+      </p>
+      <label class="f"><span>โมเดล (ต้องรองรับรูปภาพ)</span>
+        <select id="model">
+          <option value="gpt-4o-mini">gpt-4o-mini (ถูก เร็ว)</option>
+          <option value="gpt-4o">gpt-4o (แม่นกว่า)</option>
+          <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+          <option value="gpt-4.1">gpt-4.1</option>
+        </select>
+      </label>
+      <label class="f"><span>เป้าหมายแคลอรี่ต่อวัน (kcal)</span>
+        <input id="goal" type="number" min="500" max="10000" step="50" inputmode="numeric">
+      </label>
+      <button class="btn primary" id="saveSettings" style="width:100%">บันทึกการตั้งค่า</button>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin:0 0 12px;font-size:16px">จัดการข้อมูล</h3>
+      <div class="row">
+        <button class="btn ghost" id="exportBtn">⬇️ ส่งออก (พร้อมรูป)</button>
+        <button class="btn ghost" id="importBtn">⬆️ นำเข้าไฟล์</button>
+      </div>
+      <button class="btn danger" id="clearBtn" style="width:100%;margin-top:10px">🗑 ล้างข้อมูลทั้งหมด</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+      <p class="hint" style="margin:12px 0 0" id="storageInfo"></p>
+    </div>
+  </section>
+
+</div>
+
+<!-- ================= TAB BAR ================= -->
+<nav class="tabs">
+  <button class="tab on" data-page="today">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>วันนี้
+  </button>
+  <button class="tab" data-page="history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>ประวัติ
+  </button>
+  <button class="tab" data-page="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>ตั้งค่า
+  </button>
+</nav>
+
+<!-- ================= SHEET ================= -->
+<div class="overlay" id="overlay">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- helpers ---------- */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };
+const fmt = n => Number(n).toLocaleString('en-US');
+const pad = n => String(n).padStart(2,'0');
+const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayKey = () => dateKey(new Date());
+const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+const MEALS = {
+  breakfast:{label:'เช้า',  emoji:'🌅'},
+  lunch:    {label:'กลางวัน',emoji:'☀️'},
+  dinner:   {label:'เย็น',  emoji:'🌙'},
+  snack:    {label:'ของว่าง',emoji:'🍪'},
+};
+const guessMeal = () => { const h = new Date().getHours();
+  return h < 10 ? 'breakfast' : h < 15 ? 'lunch' : (h >= 17 && h < 22) ? 'dinner' : 'snack'; };
+
+/* ---------- storage ---------- */
+const K_ENTRIES = 'foodapp.entries.v1';
+const K_SETTINGS = 'foodapp.settings.v1';
+// localStorage may be blocked (e.g. page opened as a data: URL / embedded preview / private mode)
+const storageOK = (() => { try { const t = '__t'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return true; } catch { return false; } })();
+const mem = {};   // in-memory fallback so the app still works for this session
+const read = (k, d) => { try { const v = JSON.parse(storageOK ? localStorage.getItem(k) : mem[k]); return v ?? d; } catch { return d; } };
+const write = (k, v) => {
+  if (!storageOK) { mem[k] = JSON.stringify(v); return true; }
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+  catch (e) { toast('บันทึกไม่สำเร็จ: พื้นที่ localStorage เต็ม ลองลบรายการเก่าหรือส่งออกข้อมูลก่อน'); return false; }
+};
+
+let entries  = read(K_ENTRIES, []);
+let settings = Object.assign({ apiKey:'', model:'gpt-4o-mini', goal:2000 }, read(K_SETTINGS, {}));
+let viewDate = todayKey();
+
+/* ---------- toast ---------- */
+let tt;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); }
+
+/* ---------- tabs ---------- */
+function go(page){
+  $$('.page').forEach(p => p.classList.toggle('on', p.id === 'page-' + page));
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.page === page));
+  window.scrollTo({top:0});
+  if (page === 'history') renderHistory();
+  if (page === 'settings') fillSettings();
+}
+$$('.tab').forEach(t => t.onclick = () => go(t.dataset.page));
+
+/* ---------- aggregates ---------- */
+const byDate = k => entries.filter(e => e.date === k).sort((a,b) => a.time.localeCompare(b.time));
+const sum = (list, f) => list.reduce((s,e) => s + (Number(e[f]) || 0), 0);
+
+/* ---------- entry list ---------- */
+function entryHTML(e){
+  const m = MEALS[e.meal] || MEALS.snack;
+  const img = e.thumb ? `<img class="thumb" src="${esc(e.thumb)}" alt="">` : `<div class="thumb">${m.emoji}</div>`;
+  const macro = (e.protein||e.carbs||e.fat) ? ` · P${e.protein||0} C${e.carbs||0} F${e.fat||0}` : '';
+  return `<div class="entry" data-id="${esc(e.id)}">
+    ${img}
+    <div class="meta"><b>${esc(e.name)}${e.qty ? ` <span style="color:var(--blue-500)">× ${esc(e.qty)} ${esc(e.unit || '')}</span>` : ''}</b>
+      <small><span class="tag">${m.emoji} ${m.label}</span>${esc(e.time)}${esc(macro)}</small>
+      ${e.portion ? `<small style="display:block;margin-top:2px">${esc(e.portion)}${e.kcalPer ? ` · ${fmt(e.kcalPer)} kcal` : ''}</small>` : ''}
+    </div>
+    <div class="kcal"><b>${fmt(e.calories)}</b><span>kcal</span></div>
+    <button class="edit-btn" aria-label="แก้ไข" title="แก้ไข">✎</button>
+    <button class="del" data-del="${esc(e.id)}" aria-label="ลบ">×</button>
+  </div>`;
+}
+function bindDelete(root){
+  root.querySelectorAll('.entry').forEach(el => el.onclick = () => openEdit(el.dataset.id));
+  root.querySelectorAll('[data-del]').forEach(b => b.onclick = ev => {
+    ev.stopPropagation();
+    const e = entries.find(x => x.id === b.dataset.del);
+    if (!e || !confirm(`ลบ "${e.name}" ออกจากบันทึก?`)) return;
+    entries = entries.filter(x => x.id !== e.id);
+    write(K_ENTRIES, entries); renderAll(); toast('ลบรายการแล้ว');
+  });
+}
+function listInto(el, list, emptyMsg){
+  el.innerHTML = list.length ? list.map(entryHTML).join('') :
+    `<div class="empty"><span class="big">🍽️</span>${emptyMsg}</div>`;
+  bindDelete(el);
+}
+
+/* ---------- today ---------- */
+const C = 2 * Math.PI * 52;
+function renderToday(){
+  const list = byDate(todayKey());
+  const total = sum(list, 'calories'), goal = settings.goal;
+  $('#todayLabel').textContent = new Date().toLocaleDateString('th-TH', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  $('#totalKcal').textContent = fmt(total);
+  $('#goalLabel').textContent = fmt(goal);
+  const pct = Math.min(total / goal, 1);
+  $('#ringFg').style.strokeDashoffset = C * (1 - pct);
+  const over = total > goal;
+  $('#ring').classList.toggle('over', over);
+  const r = $('#remainLabel');
+  r.classList.toggle('over', over);
+  r.textContent = over ? `เกินเป้า ${fmt(total - goal)} kcal` : `เหลืออีก ${fmt(goal - total)} kcal`;
+  $('#mP').textContent = Math.round(sum(list,'protein'));
+  $('#mC').textContent = Math.round(sum(list,'carbs'));
+  $('#mF').textContent = Math.round(sum(list,'fat'));
+  listInto($('#todayList'), list, 'ยังไม่มีรายการวันนี้<br>ถ่ายรูปอาหารมื้อแรกได้เลย!');
+}
+
+/* ---------- history ---------- */
+function renderHistory(){
+  const goal = settings.goal, today = todayKey();
+  const list = byDate(viewDate);
+  const isToday = viewDate === today;
+  $('#histDate').textContent = (isToday ? 'วันนี้ · ' : '') +
+    parseKey(viewDate).toLocaleDateString('th-TH', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const total = sum(list, 'calories');
+  $('#histSum').textContent = `รวม ${fmt(total)} kcal · เป้า ${fmt(goal)}`;
+  $('#nextDay').disabled = isToday;
+  $('#histCount').textContent = list.length ? `${list.length} รายการ` : '';
+
+  // last 7 days ending today
+  const days = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(dateKey(d)); }
+  const totals = days.map(k => sum(byDate(k), 'calories'));
+  const max = Math.max(goal * 1.15, ...totals);
+  const H = 110;
+  const withData = totals.filter(t => t > 0);
+  $('#avgLabel').textContent = withData.length ? `เฉลี่ย ${fmt(Math.round(withData.reduce((a,b)=>a+b,0)/withData.length))} kcal/วัน` : '';
+  $('#week').innerHTML =
+    `<div class="goalline" style="bottom:${24 + (goal/max)*H}px"><i>เป้า</i></div>` +
+    days.map((k,i) => {
+      const t = totals[i], h = t ? Math.max(6, (t/max)*H) : 4;
+      const d = parseKey(k);
+      return `<div class="bar ${k===viewDate?'sel':''} ${t>goal?'over':''}" data-k="${k}">
+        <em>${t ? fmt(t) : ''}</em>
+        <div class="col" style="height:${h}px"></div>
+        <span>${d.toLocaleDateString('th-TH',{weekday:'short'})}</span></div>`;
+    }).join('');
+  $$('#week .bar').forEach(b => b.onclick = () => { viewDate = b.dataset.k; renderHistory(); });
+  listInto($('#histList'), list, 'ไม่มีบันทึกในวันนี้');
+}
+$('#prevDay').onclick = () => { const d = parseKey(viewDate); d.setDate(d.getDate()-1); viewDate = dateKey(d); renderHistory(); };
+$('#nextDay').onclick = () => { const d = parseKey(viewDate); d.setDate(d.getDate()+1); if (dateKey(d) <= todayKey()) { viewDate = dateKey(d); renderHistory(); } };
+
+/* ---------- settings ---------- */
+function fillSettings(){
+  $('#apiKey').value = settings.apiKey;
+  $('#model').value = settings.model;
+  $('#goal').value = settings.goal;
+  const bytes = storageOK ? (localStorage.getItem(K_ENTRIES) || '').length : 0;
+  $('#storageInfo').textContent = `บันทึกแล้ว ${entries.length} รายการ · ใช้พื้นที่ ~${(bytes/1024).toFixed(0)} KB (จำกัด ~5,000 KB)`;
+}
+$('#saveSettings').onclick = () => {
+  const goal = num($('#goal').value);
+  if (goal < 500) return toast('เป้าหมายแคลอรี่ควรไม่ต่ำกว่า 500');
+  settings = { apiKey: $('#apiKey').value.trim(), model: $('#model').value, goal };
+  if (write(K_SETTINGS, settings)) { toast('บันทึกการตั้งค่าแล้ว ✓'); renderAll(); }
+};
+/* ----- export / import (thumbnails included) ----- */
+$('#exportBtn').onclick = () => {
+  if (!entries.length) return toast('ยังไม่มีข้อมูลให้ส่งออก');
+  const data = { app:'foodapp', version:2, exportedAt:new Date().toISOString(), count:entries.length, entries };
+  const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `food-log-${todayKey()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`ส่งออก ${entries.length} รายการแล้ว`);
+};
+
+// Validate + rebuild each imported record from known fields only (file content is untrusted input)
+function cleanEntry(r){
+  if (!r || typeof r !== 'object') return null;
+  const s = (v, n) => String(v ?? '').slice(0, n);
+  const date = s(r.date, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const name = s(r.name, 80).trim(); if (!name) return null;
+  const q = Math.round(Number(r.qty) * 100) / 100;
+  const hasQty = q > 0 && q <= 99;
+  const kcalPer = num(r.kcalPer);
+  const calories = num(r.calories) || (hasQty ? Math.round(kcalPer * q) : 0);
+  if (!calories) return null;
+  const e = {
+    id: s(r.id, 40) || uid(), date,
+    time: /^\d{2}:\d{2}$/.test(s(r.time, 5)) ? s(r.time, 5) : '12:00',
+    meal: MEALS[r.meal] ? r.meal : 'snack',
+    name, nameEn: s(r.nameEn, 80), portion: s(r.portion, 80),
+    calories, protein: num(r.protein), carbs: num(r.carbs), fat: num(r.fat),
+    items: (Array.isArray(r.items) ? r.items : []).slice(0, 20)
+      .map(i => ({ name: s(i && i.name, 40).trim(), calories: num(i && i.calories) })).filter(i => i.name),
+    thumb: (typeof r.thumb === 'string' && r.thumb.length < 150000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(r.thumb)) ? r.thumb : ''
+  };
+  if (hasQty) { e.qty = q; e.unit = s(r.unit, 12) || 'หน่วย'; }
+  if (kcalPer) e.kcalPer = kcalPer;
+  ['pPer','cPer','fPer'].forEach(k => { if (num1(r[k])) e[k] = num1(r[k]); });
+  return e;
+}
+
+$('#importBtn').onclick = () => $('#importFile').click();
+$('#importFile').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  if (f.size > 30 * 1024 * 1024) return toast('ไฟล์ใหญ่เกินไป');
+  let json;
+  try { json = JSON.parse(await f.text()); } catch { return toast('ไฟล์ไม่ถูกต้อง: อ่าน JSON ไม่ได้'); }
+  const raw = Array.isArray(json) ? json : (json && Array.isArray(json.entries) ? json.entries : null);
+  if (!raw) return toast('ไม่พบรายการอาหารในไฟล์นี้');
+  const map = new Map();
+  raw.map(cleanEntry).filter(Boolean).forEach(e => map.set(e.id, e));   // de-dupe by id
+  const clean = [...map.values()];
+  if (!clean.length) return toast('ไม่มีรายการที่นำเข้าได้ในไฟล์นี้');
+  const have = new Set(entries.map(x => x.id));
+  const fresh = clean.filter(x => !have.has(x.id));
+  const photos = clean.filter(x => x.thumb).length;
+  const skipped = raw.length - clean.length;
+
+  const apply = (next, msg) => {
+    const prev = entries; entries = next;
+    if (!write(K_ENTRIES, entries)) { entries = prev; return; }
+    closeSheet(); renderAll(); fillSettings(); toast(msg);
+  };
+  openSheet(`
+    <h3 style="margin:0 0 4px;font-size:18px">นำเข้าข้อมูลจาก "${esc(f.name)}"</h3>
+    <p class="hint" style="margin:0 0 14px">พบ ${clean.length} รายการ (มีรูป ${photos}) · ใหม่ ${fresh.length} · ซ้ำกับที่มีอยู่ ${clean.length - fresh.length}${skipped ? ` · ข้าม ${skipped} (ข้อมูลไม่ครบ)` : ''}</p>
+    <div style="display:grid;gap:10px">
+      <button class="btn primary" id="impMerge" ${fresh.length ? '' : 'disabled'}>รวมกับข้อมูลเดิม (เพิ่ม ${fresh.length} รายการ)</button>
+      <button class="btn danger" id="impReplace">แทนที่ข้อมูลเดิมทั้งหมด</button>
+      <button class="btn ghost" id="impCancel">ยกเลิก</button>
+    </div>`);
+  $('#impCancel').onclick = closeSheet;
+  $('#impMerge').onclick = () => apply([...entries, ...fresh], `นำเข้า ${fresh.length} รายการแล้ว ✓`);
+  $('#impReplace').onclick = () => {
+    if (confirm(`แทนที่ข้อมูลเดิม ${entries.length} รายการด้วย ${clean.length} รายการจากไฟล์? ย้อนกลับไม่ได้`))
+      apply(clean, `แทนที่ด้วย ${clean.length} รายการจากไฟล์แล้ว ✓`);
+  };
+};
+$('#clearBtn').onclick = () => {
+  if (!entries.length) return toast('ยังไม่มีข้อมูล');
+  if (confirm('ลบบันทึกอาหารทั้งหมด? การกระทำนี้ย้อนกลับไม่ได้')) {
+    entries = []; write(K_ENTRIES, entries); renderAll(); fillSettings(); toast('ล้างข้อมูลแล้ว');
+  }
+};
+
+/* ---------- image processing ---------- */
+function loadImage(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('เปิดรูปภาพไม่ได้')); };
+    img.src = url;
+  });
+}
+function resize(img, max, q){
+  const s = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height);
+  g.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+function squareThumb(img, size, q){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const s = Math.min(img.width, img.height), sx = (img.width - s)/2, sy = (img.height - s)/2;
+  c.getContext('2d').drawImage(img, sx, sy, s, s, 0, 0, size, size);
+  return c.toDataURL('image/jpeg', q);
+}
+
+/* ---------- OpenAI ---------- */
+const PROMPT = `คุณคือนักโภชนาการผู้เชี่ยวชาญด้านอาหารไทยและอาหารนานาชาติ
+วิเคราะห์รูปอาหารที่ได้รับ แล้วประเมินชื่อเมนูและแคลอรี่ "ต่อ 1 หน่วย" พร้อมนับจำนวนหน่วยที่เห็นในรูป
+(หน่วยคือสิ่งที่นับได้เป็นธรรมชาติ เช่น จาน ชาม ชิ้น ลูก ถ้วย แก้ว ไม้ ห่อ)
+ตอบเป็น JSON เท่านั้น ตามโครงสร้างนี้:
+{
+ "is_food": true/false,
+ "name": "ชื่อเมนูภาษาไทย (สั้น กระชับ ไม่ต้องใส่จำนวน)",
+ "name_en": "English name",
+ "unit": "หน่วยนับ เช่น จาน",
+ "quantity": จำนวนหน่วยที่เห็นในรูป (ตัวเลข เช่น 1, 2, 0.5),
+ "portion": "ขนาดของ 1 หน่วยโดยประมาณ เช่น 1 จาน (~350 กรัม)",
+ "calories_per_unit": จำนวนเต็ม (kcal ต่อ 1 หน่วย),
+ "protein_g": จำนวนเต็ม (ต่อ 1 หน่วย),
+ "carbs_g": จำนวนเต็ม (ต่อ 1 หน่วย),
+ "fat_g": จำนวนเต็ม (ต่อ 1 หน่วย),
+ "items": [{"name":"องค์ประกอบ/อาหารแต่ละอย่างใน 1 หน่วย","calories":จำนวนเต็ม}],
+ "confidence": ตัวเลข 0-1,
+ "note": "ข้อสังเกตสั้นๆ หรือคำแนะนำ (ถ้ามี) เป็นภาษาไทย"
+}
+ถ้าไม่ใช่อาหาร ให้ is_food เป็น false และ calories_per_unit เป็น 0
+ผลรวม items ควรใกล้เคียง calories_per_unit`;
+
+async function analyze(dataUrl){
+  if (!settings.apiKey) throw new Error('NO_KEY');
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 60000);
+  try {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method:'POST', signal: ctrl.signal,
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + settings.apiKey },
+      body: JSON.stringify({
+        model: settings.model,
+        temperature: 0.2,
+        max_tokens: 700,
+        response_format: { type:'json_object' },
+        messages: [
+          { role:'system', content: PROMPT },
+          { role:'user', content: [
+            { type:'text', text:'นี่คืออาหารของฉัน ช่วยบอกชื่อเมนูและแคลอรี่ให้หน่อย' },
+            { type:'image_url', image_url:{ url: dataUrl, detail:'auto' } }
+          ]}
+        ]
+      })
+    });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = body?.error?.message || ('HTTP ' + r.status);
+      if (r.status === 401) throw new Error('API Key ไม่ถูกต้อง กรุณาตรวจสอบในหน้าตั้งค่า');
+      if (r.status === 429) throw new Error('เรียกใช้งานถี่เกินไปหรือเครดิตหมด (429): ' + msg);
+      throw new Error(msg);
+    }
+    let txt = body.choices?.[0]?.message?.content || '';
+    txt = txt.replace(/^```(?:json)?/i, '').replace(/```$/,'').trim();
+    return JSON.parse(txt);
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('หมดเวลารอการตอบกลับ ลองใหม่อีกครั้ง');
+    if (e instanceof SyntaxError) throw new Error('อ่านผลลัพธ์จาก AI ไม่ได้ ลองใหม่อีกครั้ง');
+    if (e instanceof TypeError) throw new Error('เชื่อมต่อ OpenAI ไม่ได้ ตรวจสอบอินเทอร์เน็ต');
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+
+/* ---------- sheet ---------- */
+const overlay = $('#overlay'), sheet = $('#sheet');
+let aborted = false;
+function openSheet(html){ sheet.innerHTML = `<div class="grab"></div>` + html; overlay.classList.add('show'); document.body.style.overflow='hidden'; }
+function closeSheet(){ overlay.classList.remove('show'); document.body.style.overflow=''; aborted = true; }
+overlay.addEventListener('click', e => { if (e.target === overlay && !sheet.querySelector('.loading')) closeSheet(); });
+
+async function handleFile(file){
+  if (!file) return;
+  aborted = false;
+  let img;
+  try { img = await loadImage(file); } catch (e) { return toast(e.message); }
+  const big   = resize(img, 1024, 0.82);
+  const thumb = squareThumb(img, 144, 0.7);
+
+  if (!settings.apiKey) {
+    openSheet(`<img class="preview" src="${big}" alt="">
+      <div class="err">ยังไม่ได้ตั้งค่า OpenAI API Key<br>ไปที่แท็บ "ตั้งค่า" เพื่อใส่ Key ก่อน หรือกรอกข้อมูลเอง</div>
+      <div class="row"><button class="btn ghost" id="shClose">ปิด</button><button class="btn primary" id="shSettings">ไปตั้งค่า</button></div>
+      <button class="link" id="shManual" style="width:100%;margin-top:8px">กรอกข้อมูลเองสำหรับรูปนี้</button>`);
+    $('#shClose').onclick = closeSheet;
+    $('#shSettings').onclick = () => { closeSheet(); go('settings'); };
+    $('#shManual').onclick = () => showForm({ thumb, preview: big, result: {} });
+    return;
+  }
+
+  openSheet(`<img class="preview" src="${big}" alt="">
+    <div class="loading"><div class="spin"></div><div>AI กำลังวิเคราะห์อาหาร…</div><small style="color:var(--muted);font-weight:400">ใช้เวลาประมาณ 3–10 วินาที</small></div>`);
+  try {
+    const result = await analyze(big);
+    if (aborted) return;
+    showForm({ thumb, preview: big, result });
+  } catch (e) {
+    if (aborted) return;
+    openSheet(`<img class="preview" src="${big}" alt="">
+      <div class="err">⚠️ ${esc(e.message)}</div>
+      <div class="row"><button class="btn ghost" id="shClose">ปิด</button><button class="btn primary" id="shRetry">ลองใหม่</button></div>
+      <button class="link" id="shManual" style="width:100%;margin-top:8px">กรอกข้อมูลเอง</button>`);
+    $('#shClose').onclick = closeSheet;
+    $('#shRetry').onclick = () => handleFile(file);
+    $('#shManual').onclick = () => showForm({ thumb, preview: big, result: {} });
+  }
+}
+
+const num1 = v => { const n = Math.round(Number(v) * 10) / 10; return Number.isFinite(n) && n > 0 ? n : 0; };
+
+function openEdit(id){
+  const e = entries.find(x => x.id === id); if (!e) return;
+  const q = e.qty > 0 ? e.qty : 1;
+  const per = v => Math.round((Number(v) || 0) / q * 10) / 10;
+  showForm({ thumb: e.thumb || '', preview: '', editId: id, result: {
+    name: e.name, name_en: e.nameEn, unit: e.unit || 'จาน', quantity: q, portion: e.portion,
+    calories_per_unit: e.kcalPer || Math.round(e.calories / q),
+    protein_g: e.pPer ?? per(e.protein), carbs_g: e.cPer ?? per(e.carbs), fat_g: e.fPer ?? per(e.fat),
+    items: e.items
+  }});
+}
+
+function showForm({ thumb, preview, result, editId }){
+  aborted = false;
+  const editing = editId ? entries.find(x => x.id === editId) : null;
+  if (editId && !editing) return;
+  const notFood = !editing && result.is_food === false;
+  const items = Array.isArray(result.items) ? result.items.filter(i => i && i.name) : [];
+  let meal = editing ? editing.meal : guessMeal();
+  const qty0  = Math.round(Number(result.quantity) * 100) / 100;
+  const qtyIn = qty0 > 0 && qty0 <= 99 ? qty0 : 1;
+  const unitIn = String(result.unit || 'จาน').slice(0, 12);
+  // per-unit values (fall back to legacy "calories" total when per-unit is missing)
+  const kcalUnit = num(result.calories_per_unit) || Math.round(num(result.calories) / qtyIn) || '';
+  const conf = typeof result.confidence === 'number' ? Math.max(0, Math.min(1, result.confidence)) : null;
+
+  openSheet(`
+    ${preview ? `<img class="preview" src="${esc(preview)}" alt="">` : ''}
+    ${editing ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+      <div class="thumb" style="width:48px;height:48px;font-size:24px">${(MEALS[editing.meal] || MEALS.snack).emoji}</div>
+      <div><b style="font-size:18px">แก้ไขรายการ</b><br><small style="color:var(--muted)">บันทึกไว้เมื่อ ${esc(editing.date)} ${esc(editing.time)}</small></div></div>` : ''}
+    <div style="height:14px"></div>
+    ${!preview ? `<div class="photo" id="photoBox"></div>
+      <input id="pCam" type="file" accept="image/*" capture="environment" hidden>
+      <input id="pFile" type="file" accept="image/*" hidden>` : ''}
+    ${notFood ? `<div class="note">🤔 AI ไม่แน่ใจว่าในรูปเป็นอาหาร คุณสามารถแก้ไขข้อมูลเองได้</div>` : ''}
+    <label class="f"><span>ชื่อเมนู</span><input id="fName" type="text" value="${esc(result.name || '')}" placeholder="เช่น ข้าวมันไก่" maxlength="80"></label>
+    ${result.name_en ? `<p class="hint" style="margin-top:-8px">${esc(result.name_en)}${result.portion ? ' · ' + esc(result.portion) : ''}</p>` : ''}
+    ${conf !== null ? `<div class="conf">ความมั่นใจของ AI ${Math.round(conf*100)}% <i style="width:${Math.round(conf*80)}px"></i></div>` : ''}
+    <div class="row" style="margin-bottom:14px;flex-wrap:nowrap">
+      <label class="f" style="margin:0;flex:1.5"><span>จำนวน</span>
+        <div class="qty"><button type="button" id="qMinus" aria-label="ลด">−</button>
+          <input id="fQty" type="number" inputmode="decimal" min="0.5" max="99" step="0.5" value="${qtyIn}">
+          <button type="button" id="qPlus" aria-label="เพิ่ม">+</button></div>
+      </label>
+      <label class="f" style="margin:0"><span>หน่วย</span>
+        <input id="fUnit" type="text" list="unitList" value="${esc(unitIn)}" maxlength="12">
+        <datalist id="unitList">${['จาน','ชาม','ถ้วย','แก้ว','ชิ้น','ลูก','ไม้','ห่อ','ที่','ช้อน'].map(u => `<option value="${u}">`).join('')}</datalist>
+      </label>
+    </div>
+    <label class="f"><span>พลังงานต่อ 1 <b id="unitLbl">${esc(unitIn)}</b></span>
+      <div class="kcal-input"><input id="fKcal" type="number" inputmode="numeric" min="0" value="${kcalUnit}" placeholder="0"><span>kcal</span></div>
+    </label>
+    <div class="comp">
+      <div class="comp-h"><span>ส่วนประกอบต่อ 1 <b id="unitLbl2">${esc(unitIn)}</b> (ไม่บังคับ)</span><span id="compSum"></span></div>
+      <div id="itemsBox"></div>
+      <button type="button" class="add" id="addItem">+ เพิ่มส่วนประกอบ</button>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <label class="f" style="margin:0"><span>โปรตีน (g)</span><input id="fP" type="number" inputmode="decimal" step="any" min="0" value="${num1(result.protein_g) || ''}"></label>
+      <label class="f" style="margin:0"><span>คาร์บ (g)</span><input id="fC" type="number" inputmode="decimal" step="any" min="0" value="${num1(result.carbs_g) || ''}"></label>
+      <label class="f" style="margin:0"><span>ไขมัน (g)</span><input id="fF" type="number" inputmode="decimal" step="any" min="0" value="${num1(result.fat_g) || ''}"></label>
+    </div>
+    <div class="meal-pick" id="mealPick">
+      ${Object.entries(MEALS).map(([k,m]) => `<button type="button" data-m="${k}" class="${k===meal?'on':''}"><span class="e">${m.emoji}</span>${m.label}</button>`).join('')}
+    </div>
+    ${editing ? `<label class="f"><span>วันที่</span><input id="fDate" type="date" max="${todayKey()}" value="${esc(editing.date)}"></label>` : ''}
+    <div class="total"><div><small>รวมทั้งหมด</small><br><b id="totKcal">0 kcal</b></div><small id="totMacro"></small></div>
+    ${result.note ? `<div class="note">💡 ${esc(result.note)}</div>` : ''}
+    <div class="row">
+      ${editing ? `<button class="btn danger" id="shDelete" style="flex:.7">ลบ</button>` : ''}
+      <button class="btn ghost" id="shCancel">ยกเลิก</button>
+      <button class="btn primary" id="shSave" style="flex:1.4">${editing ? 'บันทึกการแก้ไข' : 'บันทึก'}</button>
+    </div>`);
+
+  // optional photo (manual add / edit)
+  let curThumb = thumb || '';
+  const camIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  const imgIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+  const renderPhoto = () => {
+    const box = $('#photoBox'); if (!box) return;
+    box.innerHTML = (curThumb ? `<img class="pimg" src="${esc(curThumb)}" alt="">`
+                              : `<div class="pempty">🍽️<small>ไม่บังคับ</small></div>`) +
+      `<div class="pact">
+        <label class="btn" for="pCam">${camIcon}${curThumb ? 'ถ่ายใหม่' : 'ถ่ายรูป'}</label>
+        <label class="btn" for="pFile">${imgIcon}${curThumb ? 'เปลี่ยนรูป' : 'เลือกจากอัลบั้ม'}</label>
+        ${curThumb ? `<button type="button" class="link" id="pDel">ลบรูป</button>` : ''}
+      </div>`;
+    const d = $('#pDel'); if (d) d.onclick = () => { curThumb = ''; renderPhoto(); };
+  };
+  ['pCam','pFile'].forEach(id => { const el = $('#'+id); if (!el) return;
+    el.onchange = async ev => {
+      const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+      try { const img = await loadImage(f); curThumb = squareThumb(img, 144, 0.7); renderPhoto(); }
+      catch (e) { toast(e.message); }
+    };
+  });
+  renderPhoto();
+
+  const getQty = () => { const q = Math.round(Number($('#fQty').value) * 100) / 100; return q > 0 ? Math.min(q, 99) : 0; };
+  const calc = () => {
+    const q = getQty(), k = num($('#fKcal').value), p = num1($('#fP').value), c = num1($('#fC').value), f = num1($('#fF').value);
+    return { q, calories: Math.round(k*q), protein: Math.round(p*q), carbs: Math.round(c*q), fat: Math.round(f*q), pPer: p, cPer: c, fPer: f };
+  };
+  const refresh = () => {
+    const t = calc(), u = $('#fUnit').value.trim() || 'หน่วย';
+    $('#unitLbl').textContent = u; $('#unitLbl2').textContent = u;
+    $('#totKcal').textContent = `${fmt(t.calories)} kcal`;
+    $('#totMacro').innerHTML = `${t.q || 0} ${esc(u)}<br>P${t.protein} · C${t.carbs} · F${t.fat}`;
+  };
+  ['fQty','fUnit','fKcal','fP','fC','fF'].forEach(id => $('#'+id).addEventListener('input', refresh));
+  const step = d => { const q = Math.max(0.5, Math.min(99, (getQty() || 1) + d)); $('#fQty').value = q; refresh(); };
+  $('#qMinus').onclick = () => step(-0.5);
+  $('#qPlus').onclick  = () => step(0.5);
+  refresh();
+
+  // editable ingredients (per 1 unit); editing them re-sums the per-unit kcal
+  const itemsState = items.slice(0, 20).map(i => ({ name: String(i.name).slice(0, 40), calories: num(i.calories) }));
+  const syncKcal = () => {
+    const s = itemsState.reduce((a, i) => a + i.calories, 0);
+    $('#compSum').innerHTML = itemsState.length ? `รวม <b>${fmt(s)}</b> kcal` : '';
+    return s;
+  };
+  const applySum = () => { const s = syncKcal(); if (s > 0) { $('#fKcal').value = s; refresh(); } };
+  const renderItems = (focusLast) => {
+    const box = $('#itemsBox');
+    box.innerHTML = itemsState.length ? itemsState.map((it, n) => `<div class="irow" data-n="${n}">
+        <input class="in" type="text" maxlength="40" value="${esc(it.name)}" placeholder="เช่น ข้าวสวย" aria-label="ชื่อส่วนประกอบ">
+        <input class="ik" type="number" inputmode="numeric" min="0" value="${it.calories || ''}" placeholder="kcal" aria-label="แคลอรี่">
+        <button type="button" class="irm" aria-label="ลบส่วนประกอบ">×</button></div>`).join('')
+      : `<p class="none">ยังไม่มีส่วนประกอบ</p>`;
+    box.querySelectorAll('.irow').forEach(row => {
+      const n = +row.dataset.n;
+      row.querySelector('.in').oninput = e => { itemsState[n].name = e.target.value; };
+      row.querySelector('.ik').oninput = e => { itemsState[n].calories = num(e.target.value); applySum(); };
+      row.querySelector('.irm').onclick = () => { itemsState.splice(n, 1); renderItems(); applySum(); };
+    });
+    syncKcal();
+    if (focusLast) { const ins = box.querySelectorAll('.in'); ins[ins.length - 1]?.focus(); }
+  };
+  $('#addItem').onclick = () => {
+    if (itemsState.length >= 20) return toast('เพิ่มได้สูงสุด 20 รายการ');
+    itemsState.push({ name: '', calories: 0 }); renderItems(true);
+  };
+  renderItems();
+
+  $$('#mealPick button').forEach(b => b.onclick = () => {
+    meal = b.dataset.m; $$('#mealPick button').forEach(x => x.classList.toggle('on', x === b));
+  });
+  $('#shCancel').onclick = closeSheet;
+  if (editing) $('#shDelete').onclick = () => {
+    if (!confirm(`ลบ "${editing.name}" ออกจากบันทึก?`)) return;
+    entries = entries.filter(x => x.id !== editing.id);
+    write(K_ENTRIES, entries); closeSheet(); renderAll(); toast('ลบรายการแล้ว');
+  };
+  $('#shSave').onclick = () => {
+    const name = $('#fName').value.trim(), t = calc(), kcalPer = num($('#fKcal').value);
+    if (!name) return toast('กรุณาใส่ชื่อเมนู');
+    if (!t.q) return toast('กรุณาใส่จำนวนอาหาร');
+    if (!kcalPer) return toast('กรุณาใส่จำนวนแคลอรี่');
+    const calories = t.calories;
+    const fields = {
+      meal, name, nameEn: result.name_en || '', portion: result.portion || '',
+      qty: t.q, unit: $('#fUnit').value.trim() || 'หน่วย', kcalPer,
+      calories, protein: t.protein, carbs: t.carbs, fat: t.fat, pPer: t.pPer, cPer: t.cPer, fPer: t.fPer,
+      items: itemsState.filter(i => i.name.trim()).map(i => ({ name: i.name.trim(), calories: i.calories })),
+      thumb: curThumb
+    };
+    if (editing) {
+      const d = $('#fDate').value || editing.date;
+      if (d > todayKey()) return toast('เลือกวันที่ในอนาคตไม่ได้');
+      const backup = { ...editing };
+      Object.assign(editing, fields, { date: d });
+      if (!write(K_ENTRIES, entries)) { Object.assign(editing, backup); return; }
+      closeSheet(); viewDate = editing.date; renderAll();
+      return toast(`แก้ไข "${name}" เป็น ${fmt(calories)} kcal แล้ว ✓`);
+    }
+    const now = new Date();
+    entries.push({ id: uid(), date: todayKey(), time: `${pad(now.getHours())}:${pad(now.getMinutes())}`, ...fields });
+    if (!write(K_ENTRIES, entries)) { entries.pop(); return; }
+    closeSheet(); viewDate = todayKey(); renderAll(); go('today');
+    toast(`บันทึก "${name}" ${fmt(calories)} kcal แล้ว ✓`);
+  };
+}
+
+/* ---------- wire up ---------- */
+['camInput','fileInput'].forEach(id => $('#'+id).addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = ''; handleFile(f);
+}));
+$('#manualBtn').onclick = () => showForm({ thumb:'', preview:'', result:{} });
+
+function renderAll(){ renderToday(); if ($('#page-history').classList.contains('on')) renderHistory(); }
+renderAll();
+if (!storageOK) {
+  const b = document.createElement('div');
+  b.className = 'err';
+  b.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:90;max-width:536px;margin:0 auto;box-shadow:0 8px 24px rgba(0,0,0,.2)';
+  b.innerHTML = '⚠️ เบราว์เซอร์นี้บล็อก localStorage (เช่น เปิดผ่านพรีวิว/data: URL) ข้อมูลจะหายเมื่อปิดหน้า<br>กรุณาเปิดไฟล์ <b>index.html</b> ด้วย Chrome / Edge / Safari โดยตรง <button class="link" id="dismissWarn">ปิด</button>';
+  document.body.appendChild(b);
+  b.querySelector('#dismissWarn').onclick = () => b.remove();
+} else if (!settings.apiKey) setTimeout(() => toast('เริ่มต้น: ไปที่ "ตั้งค่า" เพื่อใส่ OpenAI API Key'), 800);
+})();
+</script>
+</body>
+</html>
